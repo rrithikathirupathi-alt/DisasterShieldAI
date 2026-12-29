@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+dataset/
+uploads/
+backend/uploads/
+backend/static/heatmaps/
+.env
+*.pyc
+
+train.lnk
