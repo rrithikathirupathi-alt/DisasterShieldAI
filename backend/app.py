@@ -85,8 +85,7 @@ def initialize_database():
 
 
 initialize_database()
-    if not DATABASE_URL:
-        return
+    
 
     connection = get_db_connection()
     cursor = connection.cursor()
