@@ -48,7 +48,7 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 device = torch.device("cpu")
 
 PATCH_SIZE = 128
-BATCH_SIZE = 4
+BATCH_SIZE = 1
 
 CLASS_NAMES = [
     "Background",
