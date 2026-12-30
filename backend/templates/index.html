@@ -356,7 +356,7 @@ await Promise.allSettled([loadDashboardStatistics(),loadPredictionHistory()]);
 console.error("Assessment error:",error);
 message.textContent="Error: "+error.message;
 document.getElementById("assessmentStatus").textContent="Failed";
-}catchFinallyPlaceholder{}
+}
 
 finally{
 button.disabled=false;button.textContent="Analyze Image";
