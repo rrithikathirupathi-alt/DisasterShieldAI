@@ -4,6 +4,8 @@ import uuid
 import torch
 import numpy as np
 import mysql.connector
+import psycopg2
+from psycopg2.extras import RealDictCursor
 import cv2
 
 from PIL import Image
@@ -33,47 +35,58 @@ os.makedirs(HEATMAP_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
-# MySQL Configuration
+# Database Configuration
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
 DB_CONFIG = {
     "host": "localhost",
-    "user": "root",
+    "user": os.environ.get("DB_USER", "root"),
     "password": os.environ.get("DB_PASSWORD"),
     "database": "disastershield_db"
 }
 
-device = torch.device("cpu")
 
-PATCH_SIZE = 128
-BATCH_SIZE = 4
-
-CLASS_NAMES = {
-    0: "Background",
-    1: "No Damage",
-    2: "Minor Damage",
-    3: "Major Damage",
-    4: "Destroyed"
-}
-
-
-# Load trained model
-if not os.path.exists(MODEL_PATH):
-    raise FileNotFoundError(
-        "Model file not found: " + MODEL_PATH
-    )
-
-checkpoint = torch.load(
-    MODEL_PATH,
-    map_location=device,
-    weights_only=True
-)
-
-model = UNet().to(device)
-model.load_state_dict(checkpoint["model_state_dict"])
-model.eval()
-
-
-# Connect to MySQL
 def get_db_connection():
+    if DATABASE_URL:
+        return psycopg2.connect(DATABASE_URL)
+
+    return mysql.connector.connect(**DB_CONFIG)
+
+
+def get_dict_cursor(connection):
+    if DATABASE_URL:
+        return connection.cursor(cursor_factory=RealDictCursor)
+
+    return connection.cursor(dictionary=True)
+
+
+def initialize_database():
+    if not DATABASE_URL:
+        return
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS damage_assessments (
+                id BIGSERIAL PRIMARY KEY,
+                filename TEXT NOT NULL,
+                background_percent DOUBLE PRECISION,
+                no_damage_percent DOUBLE PRECISION,
+                minor_damage_percent DOUBLE PRECISION,
+                major_damage_percent DOUBLE PRECISION,
+                destroyed_percent DOUBLE PRECISION,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        connection.commit()
+    finally:
+        cursor.close()
+        connection.close()
+
+
+initialize_database()
     return mysql.connector.connect(**DB_CONFIG)
 
 
@@ -252,7 +265,7 @@ def home():
 def get_statistics():
 
     connection = get_db_connection()
-    cursor = connection.cursor(dictionary=True)
+    cursor = get_dict_cursor(connection)
 
     try:
         cursor.execute("""
