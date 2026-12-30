@@ -5,1183 +5,451 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DisasterShield AI</title>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
-}
-
-body {
-    background: #f1f5f9;
-    color: #1e293b;
-}
-
-header {
-    background: #102a43;
-    color: white;
-    padding: 25px;
-    text-align: center;
-}
-
-header p {
-    margin-top: 8px;
-    color: #cbd5e1;
-}
-
-.container {
-    width: 92%;
-    max-width: 1200px;
-    margin: 25px auto;
-}
-
-.dashboard {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 18px;
-    margin-bottom: 25px;
-}
-
-.card {
-    background: white;
-    padding: 22px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px #00000012;
-    margin-bottom: 20px;
-}
-
-.stat {
-    font-size: 28px;
-    font-weight: bold;
-    color: #0f766e;
-    margin-top: 12px;
-}
-
-h2 {
-    margin-bottom: 18px;
-    color: #102a43;
-}
-
-h3 {
-    margin-bottom: 8px;
-}
-
-.upload-grid,
-.image-grid,
-.heatmap-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
-}
-
-.upload-box {
-    border: 2px dashed #94a3b8;
-    border-radius: 10px;
-    padding: 20px;
-    text-align: center;
-}
-
-input[type="file"] {
-    width: 100%;
-    margin: 15px 0;
-}
-
-button {
-    background: #0f766e;
-    color: white;
-    border: none;
-    border-radius: 7px;
-    padding: 12px 20px;
-    cursor: pointer;
-    margin-top: 12px;
-    font-size: 15px;
-}
-
-button:hover {
-    background: #115e59;
-}
-
-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-img {
-    width: 100%;
-    max-height: 300px;
-    object-fit: contain;
-    margin-top: 12px;
-    border-radius: 8px;
-    background: #e2e8f0;
-}
-
-canvas {
-    width: 100%;
-    max-height: 350px;
-    object-fit: contain;
-    margin-top: 15px;
-    border-radius: 8px;
-    background: #e2e8f0;
-}
-
-#map {
-    height: 380px;
-    width: 100%;
-    border-radius: 10px;
-    z-index: 1;
-}
-
-.result-row {
-    margin: 15px 0;
-}
-
-.result-label {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 7px;
-}
-
-.progress {
-    height: 13px;
-    background: #e2e8f0;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.progress-bar {
-    height: 100%;
-    width: 0%;
-    transition: width 0.4s;
-}
-
-.background { background: #64748b; }
-.destroyed { background: #dc2626; }
-.major { background: #ea580c; }
-.minor { background: #eab308; }
-.no-damage { background: #16a34a; }
-
-.message {
-    margin-top: 15px;
-    padding: 12px;
-    background: #e0f2fe;
-    border-radius: 8px;
-    overflow-wrap: anywhere;
-}
-
-.warning {
-    color: #92400e;
-    background: #fef3c7;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 15px;
-    line-height: 1.5;
-}
-
-.muted {
-    color: #64748b;
-    font-size: 14px;
-    margin-top: 8px;
-    line-height: 1.5;
-}
-
-.response-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 18px;
-}
-
-.response-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    padding: 18px;
-    border-radius: 10px;
-}
-
-.response-value {
-    font-size: 24px;
-    font-weight: bold;
-    margin-top: 12px;
-    color: #0f766e;
-}
-
-.severity-low { color: #15803d; }
-.severity-moderate { color: #ca8a04; }
-.severity-high { color: #ea580c; }
-.severity-critical { color: #dc2626; }
-
-.action-list {
-    padding-left: 22px;
-    line-height: 1.9;
-    margin-top: 12px;
-}
-
-.team-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 0;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.team-row:last-child {
-    border-bottom: none;
-}
-
-select {
-    padding: 9px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: white;
-    max-width: 150px;
-}
-
-.heatmap-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-top: 15px;
-}
-
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 14px;
-}
-
-.legend-color {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #64748b;
-}
-
-table {
-    min-width: 750px;
-}
-
-th, td {
-    padding: 10px;
-}
-
-th {
-    background: #e2e8f0;
-}
-
-@media(max-width: 600px) {
-    .container {
-        width: 95%;
-    }
-
-    .team-row {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f1f5f9;color:#1e293b}
+header{background:#102a43;color:white;padding:25px;text-align:center}
+header p{margin-top:8px;color:#cbd5e1}
+.container{width:92%;max-width:1200px;margin:25px auto}
+.dashboard,.upload-grid,.image-grid,.heatmap-grid,.response-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-bottom:20px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 12px #00000012;margin-bottom:20px}
+.stat{font-size:28px;font-weight:bold;color:#0f766e;margin-top:12px}
+h2{margin-bottom:18px;color:#102a43}
+h3{margin-bottom:8px}
+.upload-box{border:2px dashed #94a3b8;border-radius:10px;padding:20px;text-align:center}
+input[type=file]{width:100%;margin:15px 0}
+button{background:#0f766e;color:white;border:0;border-radius:7px;padding:12px 20px;cursor:pointer;margin-top:12px;font-size:15px}
+button:hover{background:#115e59}
+button:disabled{opacity:.6;cursor:not-allowed}
+img{width:100%;max-height:300px;object-fit:contain;margin-top:12px;border-radius:8px;background:#e2e8f0}
+canvas{width:100%;max-height:350px;object-fit:contain;margin-top:15px;border-radius:8px;background:#e2e8f0}
+#map{height:380px;width:100%;border-radius:10px;z-index:1}
+.result-row{margin:15px 0}
+.result-label{display:flex;justify-content:space-between;margin-bottom:7px}
+.progress{height:13px;background:#e2e8f0;border-radius:10px;overflow:hidden}
+.progress-bar{height:100%;width:0%;transition:width .4s}
+.background{background:#64748b}
+.destroyed{background:#dc2626}
+.major{background:#ea580c}
+.minor{background:#eab308}
+.no-damage{background:#16a34a}
+.message{margin-top:15px;padding:12px;background:#e0f2fe;border-radius:8px;overflow-wrap:anywhere}
+.warning{color:#92400e;background:#fef3c7;padding:12px;border-radius:8px;margin-bottom:15px;line-height:1.5}
+.muted{color:#64748b;font-size:14px;margin-top:8px;line-height:1.5}
+.response-box{background:#f8fafc;border:1px solid #e2e8f0;padding:18px;border-radius:10px}
+.response-value{font-size:24px;font-weight:bold;margin-top:12px;color:#0f766e}
+.severity-low{color:#15803d}
+.severity-moderate{color:#ca8a04}
+.severity-high{color:#ea580c}
+.severity-critical{color:#dc2626}
+.action-list{padding-left:22px;line-height:1.9;margin-top:12px}
+.team-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #e2e8f0}
+.team-row:last-child{border-bottom:none}
+select{padding:9px;border:1px solid #cbd5e1;border-radius:6px;background:white;max-width:150px}
+.heatmap-legend{display:flex;flex-wrap:wrap;gap:15px;margin-top:15px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:14px}
+.legend-color{width:16px;height:16px;border-radius:4px}
+footer{text-align:center;padding:25px;color:#64748b}
+table{min-width:750px}
+th,td{padding:10px}
+th{background:#e2e8f0}
+@media(max-width:600px){.container{width:95%}.team-row{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 
 <body>
-
 <header>
-    <h1>DisasterShield AI</h1>
-    <p>AI-Powered Disaster Damage Assessment System</p>
+<h1>DisasterShield AI</h1>
+<p>AI-Powered Disaster Damage Assessment System</p>
 </header>
 
 <div class="container">
 
-    <h2>Emergency Response Dashboard</h2>
-
-    <div class="dashboard">
-        <div class="card">
-            <h3>Images Uploaded</h3>
-            <div class="stat" id="imageCount">0</div>
-        </div>
-
-        <div class="card">
-            <h3>Assessment Status</h3>
-            <div class="stat" id="assessmentStatus">Pending</div>
-        </div>
-
-        <div class="card">
-            <h3>Comparison Status</h3>
-            <div class="stat" id="comparisonStatus">Pending</div>
-        </div>
-    </div>
-
-    <div class="card">
-        <h2>Satellite Image Upload</h2>
-
-        <div class="upload-grid">
-            <div class="upload-box">
-                <h3>Before Disaster Image</h3>
-                <input type="file" id="beforeImage" accept="image/png,image/jpeg">
-                <img id="beforePreview" alt="Before disaster preview" hidden>
-            </div>
-
-            <div class="upload-box">
-                <h3>After Disaster Image</h3>
-                <input type="file" id="afterImage" accept="image/png,image/jpeg">
-                <img id="afterPreview" alt="After disaster preview" hidden>
-            </div>
-        </div>
-
-        <button id="compareButton" onclick="compareImages()">Compare Images</button>
-
-        <p class="muted">
-            Upload before and after images of the same area for visual comparison.
-        </p>
-    </div>
-
-    <div class="card">
-        <h2>Before & After Comparison</h2>
-
-        <div class="image-grid">
-            <div>
-                <h3>Before Disaster</h3>
-                <img id="comparisonBefore" alt="Before comparison" hidden>
-            </div>
-
-            <div>
-                <h3>After Disaster</h3>
-                <img id="comparisonAfter" alt="After comparison" hidden>
-            </div>
-        </div>
-
-        <h3 style="margin-top:25px;">Visual Difference Highlighting</h3>
-        <canvas id="differenceCanvas" hidden></canvas>
-
-        <p id="comparisonMessage" class="message">
-            Upload both images and click Compare Images.
-        </p>
-
-        <p class="muted">
-            Visual pixel changes do not independently confirm building damage.
-        </p>
-    </div>
-
-    <div class="card">
-        <h2>AI Damage Assessment</h2>
-
-        <div class="warning">
-            Experimental AI output. Not verified for real-world emergency decisions.
-        </div>
-
-        <p>Select an image to run AI damage assessment:</p>
-
-        <input type="file" id="assessmentImage" accept="image/png,image/jpeg">
-
-        <br>
-
-        <button id="assessmentButton" onclick="runAssessment()">
-            Analyze Image
-        </button>
-
-        <p id="assessmentMessage" class="message">
-            Waiting for image upload.
-        </p>
-
-        <div id="results" hidden>
-
-            <div class="result-row">
-                <div class="result-label">
-                    <span>Background</span>
-                    <span id="backgroundValue">0%</span>
-                </div>
-                <div class="progress">
-                    <div class="progress-bar background" id="backgroundBar"></div>
-                </div>
-            </div>
-
-            <div class="result-row">
-                <div class="result-label">
-                    <span>Destroyed</span>
-                    <span id="destroyedValue">0%</span>
-                </div>
-                <div class="progress">
-                    <div class="progress-bar destroyed" id="destroyedBar"></div>
-                </div>
-            </div>
-
-            <div class="result-row">
-                <div class="result-label">
-                    <span>Major Damage</span>
-                    <span id="majorValue">0%</span>
-                </div>
-                <div class="progress">
-                    <div class="progress-bar major" id="majorBar"></div>
-                </div>
-            </div>
-
-            <div class="result-row">
-                <div class="result-label">
-                    <span>Minor Damage</span>
-                    <span id="minorValue">0%</span>
-                </div>
-                <div class="progress">
-                    <div class="progress-bar minor" id="minorBar"></div>
-                </div>
-            </div>
-
-            <div class="result-row">
-                <div class="result-label">
-                    <span>No Damage</span>
-                    <span id="noDamageValue">0%</span>
-                </div>
-                <div class="progress">
-                    <div class="progress-bar no-damage" id="noDamageBar"></div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- AI DAMAGE HEATMAP -->
-    <div class="card">
-        <h2>AI Damage Heatmap Visualization</h2>
-
-        <p class="muted">
-            Colour overlay generated from the AI model's predicted classes.
-        </p>
-
-        <div id="heatmapContainer" hidden>
-            <div class="heatmap-grid">
-                <div>
-                    <h3>Original Satellite Image</h3>
-                    <img id="heatmapOriginal" alt="Original satellite image">
-                </div>
-
-                <div>
-                    <h3>AI Damage Heatmap</h3>
-                    <img id="heatmapImage" alt="AI damage heatmap">
-                </div>
-            </div>
-
-            <div class="heatmap-legend">
-                <div class="legend-item">
-                    <span class="legend-color" style="background:#16a34a;"></span>
-                    No Damage
-                </div>
-
-                <div class="legend-item">
-                    <span class="legend-color" style="background:#eab308;"></span>
-                    Minor Damage
-                </div>
-
-                <div class="legend-item">
-                    <span class="legend-color" style="background:#ea580c;"></span>
-                    Major Damage
-                </div>
-
-                <div class="legend-item">
-                    <span class="legend-color" style="background:#dc2626;"></span>
-                    Destroyed
-                </div>
-            </div>
-
-            <p class="muted">
-                Background pixels are transparent in the heatmap.
-                These colours represent experimental model predictions,
-                not verified damage.
-            </p>
-        </div>
-
-        <p id="heatmapMessage" class="message">
-            Run AI assessment to generate the heatmap.
-        </p>
-    </div>
-
-    <!-- DASHBOARD STATISTICS -->
-    <div class="dashboard" style="margin-top:20px;">
-        <div class="card">
-            <h3>Total Assessments</h3>
-            <div class="stat" id="totalAssessments">0</div>
-        </div>
-
-        <div class="card">
-            <h3>Highest Damage Category</h3>
-            <div class="stat" id="highestDamage">Awaiting</div>
-        </div>
-
-        <div class="card">
-            <h3>Last Assessment</h3>
-            <div class="stat" id="lastAssessment" style="font-size:16px;">
-                Not Available
-            </div>
-        </div>
-    </div>
-
-    <!-- EMERGENCY RESPONSE -->
-    <div class="card">
-        <h2>Emergency Response Support</h2>
-
-        <div class="warning">
-            Experimental rule-based response suggestions using AI prediction
-            percentages. This is not an actual emergency dispatch system.
-            Human verification is required.
-        </div>
-
-        <div class="response-grid">
-            <div class="response-box">
-                <h3>Disaster Severity</h3>
-                <div class="response-value" id="severityLevel">Awaiting Analysis</div>
-            </div>
-
-            <div class="response-box">
-                <h3>Emergency Priority</h3>
-                <div class="response-value" id="priorityLevel">Not Assigned</div>
-            </div>
-
-            <div class="response-box">
-                <h3>Estimated Damaged Area</h3>
-                <div class="response-value" id="damagedArea">0%</div>
-            </div>
-        </div>
-
-        <h3 style="margin-top:25px;">Suggested Response Actions</h3>
-
-        <ul class="action-list" id="responseActions">
-            <li>Run AI damage assessment to generate suggestions.</li>
-        </ul>
-
-        <h3 style="margin-top:25px;">Rescue Team Status</h3>
-
-        <div class="team-row">
-            <div>
-                <strong>Rescue Team 1</strong>
-                <p class="muted">Primary response team</p>
-            </div>
-
-            <select id="team1" onchange="updateTeamStatus()">
-                <option value="Available">Available</option>
-                <option value="Deployed">Deployed</option>
-                <option value="Standby">Standby</option>
-            </select>
-        </div>
-
-        <div class="team-row">
-            <div>
-                <strong>Rescue Team 2</strong>
-                <p class="muted">Secondary response team</p>
-            </div>
-
-            <select id="team2" onchange="updateTeamStatus()">
-                <option value="Available">Available</option>
-                <option value="Deployed">Deployed</option>
-                <option value="Standby">Standby</option>
-            </select>
-        </div>
-
-        <div class="team-row">
-            <div>
-                <strong>Medical Support Team</strong>
-                <p class="muted">Medical assistance unit</p>
-            </div>
-
-            <select id="medicalTeam" onchange="updateTeamStatus()">
-                <option value="Available">Available</option>
-                <option value="Deployed">Deployed</option>
-                <option value="Standby">Standby</option>
-            </select>
-        </div>
-
-        <p id="teamMessage" class="message">
-            Team status: 3 teams available.
-        </p>
-    </div>
-
-    <!-- DISASTER MAP -->
-    <div class="card">
-        <h2>Disaster Location Map</h2>
-
-        <p class="muted">
-            General India overview map. Click on the map to mark a location manually.
-        </p>
-
-        <div id="map"></div>
-
-        <p id="locationMessage" class="message">
-            No disaster location selected.
-        </p>
-    </div>
-
-    <!-- PREDICTION HISTORY -->
-    <div class="card">
-        <h2>Prediction History</h2>
-
-        <p class="muted">
-            Previously analyzed satellite images and their AI results.
-        </p>
-
-        <button onclick="loadPredictionHistory()">Refresh History</button>
-
-        <div style="overflow-x:auto; margin-top:20px;">
-            <table border="1" cellpadding="10" cellspacing="0"
-                style="width:100%; border-collapse:collapse; text-align:center;">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Image Filename</th>
-                        <th>Background %</th>
-                        <th>No Damage %</th>
-                        <th>Minor %</th>
-                        <th>Major %</th>
-                        <th>Destroyed %</th>
-                        <th>Date & Time</th>
-                    </tr>
-                </thead>
-
-                <tbody id="historyTableBody">
-                    <tr>
-                        <td colspan="8">Loading history...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
+<h2>Emergency Response Dashboard</h2>
+<div class="dashboard">
+<div class="card"><h3>Images Uploaded</h3><div class="stat" id="imageCount">0</div></div>
+<div class="card"><h3>Assessment Status</h3><div class="stat" id="assessmentStatus">Pending</div></div>
+<div class="card"><h3>Comparison Status</h3><div class="stat" id="comparisonStatus">Pending</div></div>
 </div>
 
-<footer>
-    <p>DisasterShield AI | Academic Project Demonstration</p>
-</footer>
+<div class="card">
+<h2>Satellite Image Upload</h2>
+<div class="upload-grid">
+<div class="upload-box">
+<h3>Before Disaster Image</h3>
+<input type="file" id="beforeImage" accept="image/png,image/jpeg">
+<img id="beforePreview" alt="Before disaster preview" hidden>
+</div>
+<div class="upload-box">
+<h3>After Disaster Image</h3>
+<input type="file" id="afterImage" accept="image/png,image/jpeg">
+<img id="afterPreview" alt="After disaster preview" hidden>
+</div>
+</div>
+<button id="compareButton" onclick="compareImages()">Compare Images</button>
+<p class="muted">Upload before and after images of the same area for visual comparison.</p>
+</div>
+
+<div class="card">
+<h2>Before & After Comparison</h2>
+<div class="image-grid">
+<div><h3>Before Disaster</h3><img id="comparisonBefore" alt="Before comparison" hidden></div>
+<div><h3>After Disaster</h3><img id="comparisonAfter" alt="After comparison" hidden></div>
+</div>
+<h3 style="margin-top:25px">Visual Difference Highlighting</h3>
+<canvas id="differenceCanvas" hidden></canvas>
+<p id="comparisonMessage" class="message">Upload both images and click Compare Images.</p>
+<p class="muted">Visual pixel changes do not independently confirm building damage.</p>
+</div>
+
+<div class="card">
+<h2>AI Damage Assessment</h2>
+<div class="warning">Experimental AI output. Not verified for real-world emergency decisions.</div>
+<p>Select an image to run AI damage assessment:</p>
+<input type="file" id="assessmentImage" accept="image/png,image/jpeg">
+<br>
+<button id="assessmentButton" onclick="runAssessment()">Analyze Image</button>
+<p id="assessmentMessage" class="message">Waiting for image upload.</p>
+
+<div id="results" hidden>
+<div class="warning">
+<strong>Important: Experimental AI Results</strong>
+<p>The current model does not reliably detect all damage categories. Results require independent verification.</p>
+<p>Do not use these results for real emergency decisions.</p>
+</div>
+
+<div class="result-row">
+<div class="result-label"><span>Background</span><span id="backgroundValue">0%</span></div>
+<div class="progress"><div class="progress-bar background" id="backgroundBar"></div></div>
+</div>
+<div class="result-row">
+<div class="result-label"><span>Destroyed</span><span id="destroyedValue">0%</span></div>
+<div class="progress"><div class="progress-bar destroyed" id="destroyedBar"></div></div>
+</div>
+<div class="result-row">
+<div class="result-label"><span>Major Damage</span><span id="majorValue">0%</span></div>
+<div class="progress"><div class="progress-bar major" id="majorBar"></div></div>
+</div>
+<div class="result-row">
+<div class="result-label"><span>Minor Damage</span><span id="minorValue">0%</span></div>
+<div class="progress"><div class="progress-bar minor" id="minorBar"></div></div>
+</div>
+<div class="result-row">
+<div class="result-label"><span>No Damage</span><span id="noDamageValue">0%</span></div>
+<div class="progress"><div class="progress-bar no-damage" id="noDamageBar"></div></div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>AI Damage Heatmap Visualization</h2>
+<p class="muted">Colour overlay generated from the AI model's predicted classes.</p>
+<div id="heatmapContainer" hidden>
+<div class="heatmap-grid">
+<div><h3>Original Satellite Image</h3><img id="heatmapOriginal" alt="Original satellite image"></div>
+<div><h3>AI Damage Heatmap</h3><img id="heatmapImage" alt="AI damage heatmap"></div>
+</div>
+<div class="heatmap-legend">
+<div class="legend-item"><span class="legend-color" style="background:#16a34a"></span>No Damage</div>
+<div class="legend-item"><span class="legend-color" style="background:#eab308"></span>Minor Damage</div>
+<div class="legend-item"><span class="legend-color" style="background:#ea580c"></span>Major Damage</div>
+<div class="legend-item"><span class="legend-color" style="background:#dc2626"></span>Destroyed</div>
+</div>
+</div>
+<p id="heatmapMessage" class="message">Run AI assessment to generate the heatmap.</p>
+</div>
+
+<div class="dashboard">
+<div class="card"><h3>Total Assessments</h3><div class="stat" id="totalAssessments">0</div></div>
+<div class="card"><h3>Highest Damage Category</h3><div class="stat" id="highestDamage">Awaiting</div></div>
+<div class="card"><h3>Last Assessment</h3><div class="stat" id="lastAssessment" style="font-size:16px">Not Available</div></div>
+</div>
+
+<div class="card">
+<h2>Emergency Response Support</h2>
+<div class="warning">Experimental rule-based response suggestions. This is not an actual emergency dispatch system. Human verification is required.</div>
+<div class="response-grid">
+<div class="response-box"><h3>Disaster Severity</h3><div class="response-value" id="severityLevel">Awaiting Analysis</div></div>
+<div class="response-box"><h3>Emergency Priority</h3><div class="response-value" id="priorityLevel">Not Assigned</div></div>
+<div class="response-box"><h3>Estimated Damaged Area</h3><div class="response-value" id="damagedArea">0%</div></div>
+</div>
+<h3 style="margin-top:25px">Suggested Response Actions</h3>
+<ul class="action-list" id="responseActions"><li>Run AI damage assessment to generate suggestions.</li></ul>
+<h3 style="margin-top:25px">Rescue Team Status</h3>
+<div class="team-row"><div><strong>Rescue Team 1</strong><p class="muted">Primary response team</p></div>
+<select id="team1" onchange="updateTeamStatus()"><option>Available</option><option>Deployed</option><option>Standby</option></select></div>
+<div class="team-row"><div><strong>Rescue Team 2</strong><p class="muted">Secondary response team</p></div>
+<select id="team2" onchange="updateTeamStatus()"><option>Available</option><option>Deployed</option><option>Standby</option></select></div>
+<div class="team-row"><div><strong>Medical Support Team</strong><p class="muted">Medical assistance unit</p></div>
+<select id="medicalTeam" onchange="updateTeamStatus()"><option>Available</option><option>Deployed</option><option>Standby</option></select></div>
+<p id="teamMessage" class="message">Team status: 3 teams available.</p>
+</div>
+
+<div class="card">
+<h2>Disaster Location Map</h2>
+<p class="muted">Tamil Nadu disaster location map. Click on the map to mark a disaster location manually.</p>
+<div id="map"></div>
+<p id="locationMessage" class="message">No disaster location selected.</p>
+</div>
+
+<div class="card">
+<h2>Prediction History</h2>
+<p class="muted">Previously analyzed satellite images and their AI results.</p>
+<button onclick="loadPredictionHistory()">Refresh History</button>
+<div style="overflow-x:auto;margin-top:20px">
+<table border="1" cellpadding="10" cellspacing="0" style="width:100%;border-collapse:collapse;text-align:center">
+<thead><tr><th>ID</th><th>Image Filename</th><th>Background %</th><th>No Damage %</th><th>Minor %</th><th>Major %</th><th>Destroyed %</th><th>Date & Time</th></tr></thead>
+<tbody id="historyTableBody"><tr><td colspan="8">Loading history...</td></tr></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<footer><p>DisasterShield AI | Academic Project Demonstration</p></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script>
+const beforeInput=document.getElementById("beforeImage");
+const afterInput=document.getElementById("afterImage");
+const assessmentInput=document.getElementById("assessmentImage");
 
-// IMAGE UPLOAD AND PREVIEW
-
-const beforeInput = document.getElementById("beforeImage");
-const afterInput = document.getElementById("afterImage");
-const assessmentInput = document.getElementById("assessmentImage");
-
-function updateImageCount() {
-    const count =
-        (beforeInput.files.length ? 1 : 0) +
-        (afterInput.files.length ? 1 : 0) +
-        (assessmentInput.files.length ? 1 : 0);
-
-    document.getElementById("imageCount").textContent = count;
+function updateImageCount(){
+const count=[beforeInput,afterInput,assessmentInput].filter(x=>x.files.length).length;
+document.getElementById("imageCount").textContent=count;
 }
 
-function previewImage(input, previewId) {
-    const file = input.files[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-        alert("Please select a valid image.");
-        input.value = "";
-        updateImageCount();
-        return;
-    }
-
-    const preview = document.getElementById(previewId);
-
-    if (preview.dataset.objectUrl) {
-        URL.revokeObjectURL(preview.dataset.objectUrl);
-    }
-
-    const objectUrl = URL.createObjectURL(file);
-    preview.src = objectUrl;
-    preview.dataset.objectUrl = objectUrl;
-    preview.hidden = false;
-
-    updateImageCount();
+function previewImage(input,id){
+const file=input.files[0];
+if(!file)return;
+if(!file.type.startsWith("image/")){alert("Please select a valid image.");input.value="";updateImageCount();return;}
+const preview=document.getElementById(id);
+if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+const url=URL.createObjectURL(file);
+preview.src=url;preview.dataset.objectUrl=url;preview.hidden=false;
+updateImageCount();
 }
 
-beforeInput.addEventListener("change", function() {
-    previewImage(this, "beforePreview");
+beforeInput.addEventListener("change",function(){previewImage(this,"beforePreview")});
+afterInput.addEventListener("change",function(){previewImage(this,"afterPreview")});
+assessmentInput.addEventListener("change",updateImageCount);
+
+function loadImage(file){
+return new Promise((resolve,reject)=>{
+const img=new Image();
+const url=URL.createObjectURL(file);
+img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};
+img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Unable to read image"))};
+img.src=url;
+});
+}
+
+async function compareImages(){
+const beforeFile=beforeInput.files[0],afterFile=afterInput.files[0];
+if(!beforeFile||!afterFile){alert("Please upload both Before and After images.");return;}
+const button=document.getElementById("compareButton");
+button.disabled=true;button.textContent="Comparing...";
+try{
+const before=await loadImage(beforeFile),after=await loadImage(afterFile);
+const width=512,height=512;
+const c1=document.createElement("canvas"),c2=document.createElement("canvas");
+c1.width=c2.width=width;c1.height=c2.height=height;
+const x1=c1.getContext("2d"),x2=c2.getContext("2d");
+x1.drawImage(before,0,0,width,height);x2.drawImage(after,0,0,width,height);
+const a=x1.getImageData(0,0,width,height),b=x2.getImageData(0,0,width,height);
+const output=document.getElementById("differenceCanvas");
+output.width=width;output.height=height;
+const ctx=output.getContext("2d"),out=ctx.createImageData(width,height);
+let changed=0;
+for(let i=0;i<a.data.length;i+=4){
+const diff=(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2]))/3;
+if(diff>35){out.data[i]=255;out.data[i+1]=0;out.data[i+2]=0;out.data[i+3]=255;changed++}
+else{out.data[i]=b.data[i];out.data[i+1]=b.data[i+1];out.data[i+2]=b.data[i+2];out.data[i+3]=255}
+}
+ctx.putImageData(out,0,0);
+const percentage=(changed/(width*height)*100).toFixed(2);
+document.getElementById("comparisonBefore").src=c1.toDataURL();
+document.getElementById("comparisonAfter").src=c2.toDataURL();
+document.getElementById("comparisonBefore").hidden=false;
+document.getElementById("comparisonAfter").hidden=false;
+output.hidden=false;
+document.getElementById("comparisonMessage").textContent="Visual pixel difference: "+percentage+"%. Red areas indicate visual changes, not confirmed damage.";
+document.getElementById("comparisonStatus").textContent="Completed";
+}catch(error){console.error(error);alert("Unable to compare these images.");}
+finally{button.disabled=false;button.textContent="Compare Images";}
+}
+
+// Read a response safely, including empty or non-JSON server responses.
+async function readJsonResponse(response){
+const raw=await response.text();
+if(!raw.trim()){
+throw new Error("The server returned an empty response. Check Render Logs for prediction timeout or worker restart.");
+}
+try{return JSON.parse(raw)}
+catch(error){throw new Error("The server returned an invalid response. Check Render Logs.")}
+}
+
+function getPercent(summary,name){
+const value=summary[name];
+const number=typeof value==="object"&&value!==null?Number(value.percentage):Number(value);
+return Number.isFinite(number)?number:0;
+}
+
+async function runAssessment(){
+const file=assessmentInput.files[0];
+if(!file){alert("Please select an image first.");return;}
+if(!file.type.startsWith("image/")){alert("Please select a valid image.");return;}
+
+const button=document.getElementById("assessmentButton");
+const message=document.getElementById("assessmentMessage");
+button.disabled=true;button.textContent="Analyzing...";
+message.textContent="Uploading image and running AI model. Please wait...";
+document.getElementById("assessmentStatus").textContent="Processing";
+
+const formData=new FormData();
+formData.append("image",file);
+
+try{
+const response=await fetch("/api/upload",{method:"POST",body:formData});
+const data=await readJsonResponse(response);
+if(!response.ok)throw new Error(data.error||"Assessment failed.");
+
+const summary=data.damage_assessment;
+if(!summary)throw new Error("Prediction result was missing from the server response.");
+
+const classDetails=[
+["Background","background"],
+["Destroyed","destroyed"],
+["Major Damage","major"],
+["Minor Damage","minor"],
+["No Damage","noDamage"]
+];
+
+classDetails.forEach(([name,id])=>{
+const percentage=getPercent(summary,name);
+document.getElementById(id+"Value").textContent=percentage.toFixed(2)+"%";
+document.getElementById(id+"Bar").style.width=Math.min(100,Math.max(0,percentage))+"%";
 });
 
-afterInput.addEventListener("change", function() {
-    previewImage(this, "afterPreview");
+document.getElementById("results").hidden=false;
+document.getElementById("assessmentStatus").textContent="Completed";
+message.textContent=data.message||"Prediction completed.";
+
+const original=document.getElementById("heatmapOriginal");
+if(original.dataset.objectUrl)URL.revokeObjectURL(original.dataset.objectUrl);
+const originalUrl=URL.createObjectURL(file);
+original.src=originalUrl;original.dataset.objectUrl=originalUrl;
+
+if(data.heatmap_url){
+document.getElementById("heatmapImage").src=data.heatmap_url+"?t="+Date.now();
+document.getElementById("heatmapContainer").hidden=false;
+document.getElementById("heatmapMessage").textContent="AI damage heatmap generated successfully.";
+}else{
+document.getElementById("heatmapMessage").textContent="Prediction completed, but no heatmap URL was returned.";
+}
+
+updateEmergencyResponse(summary);
+await Promise.allSettled([loadDashboardStatistics(),loadPredictionHistory()]);
+
+}catch(error){
+console.error("Assessment error:",error);
+message.textContent="Error: "+error.message;
+document.getElementById("assessmentStatus").textContent="Failed";
+}catchFinallyPlaceholder{}
+
+finally{
+button.disabled=false;button.textContent="Analyze Image";
+}
+}
+
+function updateEmergencyResponse(summary){
+const destroyed=getPercent(summary,"Destroyed");
+const major=getPercent(summary,"Major Damage");
+const minor=getPercent(summary,"Minor Damage");
+const damaged=destroyed+major+minor;
+document.getElementById("damagedArea").textContent=damaged.toFixed(2)+"%";
+const severityElement=document.getElementById("severityLevel");
+const priorityElement=document.getElementById("priorityLevel");
+const actionsElement=document.getElementById("responseActions");
+let severity,priority,css,actions;
+
+if(destroyed>=5||major>=15||damaged>=30){
+severity="Critical";priority="Very High";css="severity-critical";
+actions=["Verify the affected area using reliable satellite or field data.","Request assessment by authorized emergency personnel.","Review evacuation needs through local authorities.","Check rescue and medical support availability."];
+}else if(destroyed>=2||major>=5||damaged>=15){
+severity="High";priority="High";css="severity-high";
+actions=["Request detailed inspection of potentially damaged buildings.","Review rescue and medical team availability.","Coordinate information with local emergency authorities."];
+}else if(destroyed>0||major>0||minor>=2||damaged>=5){
+severity="Moderate";priority="Medium";css="severity-moderate";
+actions=["Conduct additional assessment of the affected area.","Review damage indications.","Keep support teams on standby.","Monitor new satellite information."];
+}else{
+severity="Low";priority="Normal";css="severity-low";
+actions=["No significant damage was detected by the current model.","Verify the result independently.","Continue monitoring the affected area."];
+}
+severityElement.textContent=severity;severityElement.className="response-value "+css;
+priorityElement.textContent=priority;priorityElement.className="response-value "+css;
+actionsElement.replaceChildren();
+actions.forEach(action=>{const li=document.createElement("li");li.textContent=action;actionsElement.appendChild(li)});
+}
+
+async function loadDashboardStatistics(){
+try{
+const response=await fetch("/api/statistics");
+const data=await readJsonResponse(response);
+if(!response.ok)throw new Error(data.error||"Statistics unavailable");
+document.getElementById("totalAssessments").textContent=data.total_assessments??0;
+document.getElementById("highestDamage").textContent=data.highest_damage_category||"No Data";
+document.getElementById("lastAssessment").textContent=data.last_assessment?new Date(data.last_assessment).toLocaleString():"Not Available";
+}catch(error){console.error("Statistics error:",error);}
+}
+
+async function loadPredictionHistory(){
+const body=document.getElementById("historyTableBody");
+body.innerHTML='<tr><td colspan="8">Loading...</td></tr>';
+try{
+const response=await fetch("/api/history");
+const records=await readJsonResponse(response);
+if(!response.ok)throw new Error("Unable to load history");
+if(!Array.isArray(records)||records.length===0){
+body.innerHTML='<tr><td colspan="8">No prediction history found.</td></tr>';return;
+}
+body.replaceChildren();
+records.forEach(record=>{
+const row=document.createElement("tr");
+const values=[record.id,record.filename,record.background_percent,record.no_damage_percent,record.minor_damage_percent,record.major_damage_percent,record.destroyed_percent,record.created_at?new Date(record.created_at).toLocaleString():""];
+values.forEach(value=>{const cell=document.createElement("td");cell.textContent=value??"";row.appendChild(cell)});
+body.appendChild(row);
+});
+}catch(error){
+body.innerHTML="";
+const row=document.createElement("tr"),cell=document.createElement("td");
+cell.colSpan=8;cell.textContent="Error: "+error.message;row.appendChild(cell);body.appendChild(row);
+}
+}
+
+function updateTeamStatus(){
+const statuses=["team1","team2","medicalTeam"].map(id=>document.getElementById(id).value);
+const count=value=>statuses.filter(status=>status===value).length;
+document.getElementById("teamMessage").textContent="Available: "+count("Available")+" | Deployed: "+count("Deployed")+" | Standby: "+count("Standby");
+}
+
+const map=L.map("map").setView([11.1271,78.6569],7);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+let marker=null;
+map.on("click",event=>{
+const lat=event.latlng.lat.toFixed(5),lng=event.latlng.lng.toFixed(5);
+if(marker)map.removeLayer(marker);
+marker=L.marker(event.latlng).addTo(map);
+marker.bindPopup("Selected Disaster Location<br>Latitude: "+lat+"<br>Longitude: "+lng).openPopup();
+document.getElementById("locationMessage").textContent="Selected Location: Latitude "+lat+", Longitude "+lng;
 });
 
-assessmentInput.addEventListener("change", updateImageCount);
-
-
-// IMAGE COMPARISON
-
-function loadImage(file) {
-    return new Promise((resolve, reject) => {
-        const image = new Image();
-
-        image.onload = () => resolve(image);
-        image.onerror = reject;
-
-        image.src = URL.createObjectURL(file);
-    });
-}
-
-async function compareImages() {
-    const beforeFile = beforeInput.files[0];
-    const afterFile = afterInput.files[0];
-
-    if (!beforeFile || !afterFile) {
-        alert("Please upload both Before and After images.");
-        return;
-    }
-
-    const button = document.getElementById("compareButton");
-
-    button.disabled = true;
-    button.textContent = "Comparing...";
-
-    try {
-        const before = await loadImage(beforeFile);
-        const after = await loadImage(afterFile);
-
-        const width = 512;
-        const height = 512;
-
-        const beforeCanvas = document.createElement("canvas");
-        const afterCanvas = document.createElement("canvas");
-
-        beforeCanvas.width = afterCanvas.width = width;
-        beforeCanvas.height = afterCanvas.height = height;
-
-        const beforeContext = beforeCanvas.getContext("2d");
-        const afterContext = afterCanvas.getContext("2d");
-
-        beforeContext.drawImage(before, 0, 0, width, height);
-        afterContext.drawImage(after, 0, 0, width, height);
-
-        const beforeData = beforeContext.getImageData(0, 0, width, height);
-        const afterData = afterContext.getImageData(0, 0, width, height);
-
-        const outputCanvas = document.getElementById("differenceCanvas");
-
-        outputCanvas.width = width;
-        outputCanvas.height = height;
-
-        const outputContext = outputCanvas.getContext("2d");
-        const output = outputContext.createImageData(width, height);
-
-        let changedPixels = 0;
-        const totalPixels = width * height;
-
-        for (let i = 0; i < beforeData.data.length; i += 4) {
-            const r = Math.abs(beforeData.data[i] - afterData.data[i]);
-            const g = Math.abs(beforeData.data[i + 1] - afterData.data[i + 1]);
-            const b = Math.abs(beforeData.data[i + 2] - afterData.data[i + 2]);
-
-            const difference = (r + g + b) / 3;
-
-            if (difference > 35) {
-                output.data[i] = 255;
-                output.data[i + 1] = 0;
-                output.data[i + 2] = 0;
-                output.data[i + 3] = 255;
-                changedPixels++;
-            } else {
-                output.data[i] = afterData.data[i];
-                output.data[i + 1] = afterData.data[i + 1];
-                output.data[i + 2] = afterData.data[i + 2];
-                output.data[i + 3] = 255;
-            }
-        }
-
-        outputContext.putImageData(output, 0, 0);
-
-        const percentage = (changedPixels / totalPixels * 100).toFixed(2);
-
-        document.getElementById("comparisonBefore").src =
-            beforeCanvas.toDataURL();
-
-        document.getElementById("comparisonAfter").src =
-            afterCanvas.toDataURL();
-
-        document.getElementById("comparisonBefore").hidden = false;
-        document.getElementById("comparisonAfter").hidden = false;
-        outputCanvas.hidden = false;
-
-        document.getElementById("comparisonMessage").textContent =
-            "Visual pixel difference: " + percentage +
-            "%. Red areas indicate visual changes, not confirmed damage.";
-
-        document.getElementById("comparisonStatus").textContent = "Completed";
-
-    } catch (error) {
-        alert("Unable to compare these images.");
-        console.error(error);
-    } finally {
-        button.disabled = false;
-        button.textContent = "Compare Images";
-    }
-}
-
-
-// AI DAMAGE ASSESSMENT AND HEATMAP
-
-async function runAssessment() {
-    const file = assessmentInput.files[0];
-
-    if (!file) {
-        alert("Please select an image first.");
-        return;
-    }
-
-    if (!file.type.startsWith("image/")) {
-        alert("Please select a valid image.");
-        return;
-    }
-
-    const button = document.getElementById("assessmentButton");
-    const message = document.getElementById("assessmentMessage");
-
-    button.disabled = true;
-    button.textContent = "Analyzing...";
-    message.textContent = "Uploading image and running AI model...";
-
-    const formData = new FormData();
-    formData.append("image", file);
-
-    try {
-        const response = await fetch("/api/upload", {
-            method: "POST",
-            body: formData
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || "Assessment failed.");
-        }
-
-        message.textContent = data.message;
-
-        const summary = data.damage_assessment;
-
-        const classDetails = [
-            ["Background", "background"],
-            ["Destroyed", "destroyed"],
-            ["Major Damage", "major"],
-            ["Minor Damage", "minor"],
-            ["No Damage", "noDamage"]
-        ];
-
-        classDetails.forEach(([name, id]) => {
-            const percentage = summary[name].percentage;
-
-            document.getElementById(id + "Value").textContent =
-                percentage + "%";
-
-            document.getElementById(id + "Bar").style.width =
-                Math.min(100, Math.max(0, percentage)) + "%";
-        });
-
-        document.getElementById("results").hidden = false;
-
-        document.getElementById("assessmentStatus").textContent = "Completed";
-
-        // Display original image
-        const originalPreview = document.getElementById("heatmapOriginal");
-
-        if (originalPreview.dataset.objectUrl) {
-            URL.revokeObjectURL(originalPreview.dataset.objectUrl);
-        }
-
-        const originalUrl = URL.createObjectURL(file);
-        originalPreview.src = originalUrl;
-        originalPreview.dataset.objectUrl = originalUrl;
-
-        // Display AI heatmap
-        if (data.heatmap_url) {
-            document.getElementById("heatmapImage").src =
-                data.heatmap_url + "?t=" + Date.now();
-
-            document.getElementById("heatmapContainer").hidden = false;
-
-            document.getElementById("heatmapMessage").textContent =
-                "AI damage heatmap generated successfully.";
-        } else {
-            document.getElementById("heatmapMessage").textContent =
-                "Prediction completed, but heatmap URL was not returned.";
-        }
-
-        updateEmergencyResponse(summary);
-
-        await Promise.all([
-            loadDashboardStatistics(),
-            loadPredictionHistory()
-        ]);
-
-    } catch (error) {
-        message.textContent = "Error: " + error.message;
-        console.error(error);
-    } finally {
-        button.disabled = false;
-        button.textContent = "Analyze Image";
-    }
-}
-
-
-// EMERGENCY RESPONSE SUGGESTIONS
-
-function updateEmergencyResponse(summary) {
-    const destroyed = Number(summary["Destroyed"].percentage);
-    const major = Number(summary["Major Damage"].percentage);
-    const minor = Number(summary["Minor Damage"].percentage);
-
-    const damaged = destroyed + major + minor;
-
-    document.getElementById("damagedArea").textContent =
-        damaged.toFixed(2) + "%";
-
-    const severityElement = document.getElementById("severityLevel");
-    const priorityElement = document.getElementById("priorityLevel");
-    const actionsElement = document.getElementById("responseActions");
-
-    let severity = "";
-    let priority = "";
-    let severityClass = "";
-    let actions = [];
-
-    if (destroyed >= 5 || major >= 15 || damaged >= 30) {
-        severity = "Critical";
-        priority = "Very High";
-        severityClass = "severity-critical";
-
-        actions = [
-            "Verify the affected area using reliable satellite or field data.",
-            "Recommend urgent assessment by authorized emergency personnel.",
-            "Review possible evacuation needs through local authorities.",
-            "Check availability of medical and rescue support.",
-            "Monitor the affected area for further changes."
-        ];
-
-    } else if (destroyed >= 2 || major >= 5 || damaged >= 15) {
-        severity = "High";
-        priority = "High";
-        severityClass = "severity-high";
-
-        actions = [
-            "Request detailed inspection of potentially damaged buildings.",
-            "Review rescue and medical team availability.",
-            "Identify possible affected residential areas.",
-            "Coordinate information with local emergency authorities."
-        ];
-
-    } else if (destroyed > 0 || major > 0 || minor >= 2 || damaged >= 5) {
-        severity = "Moderate";
-        priority = "Medium";
-        severityClass = "severity-moderate";
-
-        actions = [
-            "Conduct additional assessment of the affected area.",
-            "Review damage indications.",
-            "Keep emergency support teams on standby.",
-            "Monitor new satellite information."
-        ];
-
-    } else {
-        severity = "Low";
-        priority = "Normal";
-        severityClass = "severity-low";
-
-        actions = [
-            "No significant building damage was detected by the current model.",
-            "Verify the result with independent information.",
-            "Continue monitoring the affected area.",
-            "Keep emergency support information updated."
-        ];
-    }
-
-    severityElement.textContent = severity;
-    severityElement.className = "response-value " + severityClass;
-
-    priorityElement.textContent = priority;
-    priorityElement.className = "response-value " + severityClass;
-
-    actionsElement.innerHTML = "";
-
-    actions.forEach(action => {
-        const li = document.createElement("li");
-        li.textContent = action;
-        actionsElement.appendChild(li);
-    });
-}
-
-
-// DASHBOARD STATISTICS
-
-async function loadDashboardStatistics() {
-    try {
-        const response = await fetch("/api/statistics");
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || "Statistics unavailable");
-        }
-
-        document.getElementById("totalAssessments").textContent =
-            data.total_assessments;
-
-        document.getElementById("highestDamage").textContent =
-            data.highest_damage_category;
-
-        document.getElementById("lastAssessment").textContent =
-            data.last_assessment
-                ? new Date(data.last_assessment).toLocaleString()
-                : "Not Available";
-
-    } catch (error) {
-        console.error("Dashboard statistics error:", error);
-    }
-}
-
-
-// PREDICTION HISTORY
-
-async function loadPredictionHistory() {
-    const tableBody = document.getElementById("historyTableBody");
-
-    tableBody.innerHTML =
-        '<tr><td colspan="8">Loading...</td></tr>';
-
-    try {
-        const response = await fetch("/api/history");
-        const records = await response.json();
-
-        if (!response.ok) {
-            throw new Error(records.error || "Unable to load history");
-        }
-
-        if (!Array.isArray(records) || records.length === 0) {
-            tableBody.innerHTML =
-                '<tr><td colspan="8">No prediction history found.</td></tr>';
-            return;
-        }
-
-        tableBody.innerHTML = "";
-
-        records.forEach(record => {
-            const row = document.createElement("tr");
-
-            const values = [
-                record.id,
-                record.filename,
-                record.background_percent,
-                record.no_damage_percent,
-                record.minor_damage_percent,
-                record.major_damage_percent,
-                record.destroyed_percent,
-                new Date(record.created_at).toLocaleString()
-            ];
-
-            values.forEach(value => {
-                const cell = document.createElement("td");
-                cell.textContent = value ?? "";
-                row.appendChild(cell);
-            });
-
-            tableBody.appendChild(row);
-        });
-
-    } catch (error) {
-        tableBody.innerHTML = "";
-
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
-
-        cell.colSpan = 8;
-        cell.textContent = "Error: " + error.message;
-
-        row.appendChild(cell);
-        tableBody.appendChild(row);
-    }
-}
-
-
-// RESCUE TEAM STATUS
-
-function updateTeamStatus() {
-    const statuses = [
-        document.getElementById("team1").value,
-        document.getElementById("team2").value,
-        document.getElementById("medicalTeam").value
-    ];
-
-    const available = statuses.filter(
-        status => status === "Available"
-    ).length;
-
-    const deployed = statuses.filter(
-        status => status === "Deployed"
-    ).length;
-
-    const standby = statuses.filter(
-        status => status === "Standby"
-    ).length;
-
-    document.getElementById("teamMessage").textContent =
-        "Available: " + available +
-        " | Deployed: " + deployed +
-        " | Standby: " + standby;
-}
-
-
-// DISASTER LOCATION MAP
-
-const map = L.map("map").setView([20.5937, 78.9629], 5);
-
-L.tileLayer(
-    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {
-        attribution: "&copy; OpenStreetMap contributors"
-    }
-).addTo(map);
-
-let marker = null;
-
-map.on("click", function(event) {
-    const latitude = event.latlng.lat.toFixed(5);
-    const longitude = event.latlng.lng.toFixed(5);
-
-    if (marker) {
-        map.removeLayer(marker);
-    }
-
-    marker = L.marker(event.latlng).addTo(map);
-
-    marker.bindPopup(
-        "Selected Disaster Location<br>" +
-        "Latitude: " + latitude + "<br>" +
-        "Longitude: " + longitude
-    ).openPopup();
-
-    document.getElementById("locationMessage").textContent =
-        "Selected Location: Latitude " + latitude +
-        ", Longitude " + longitude;
+document.addEventListener("DOMContentLoaded",()=>{
+loadDashboardStatistics();
+loadPredictionHistory();
+setTimeout(()=>map.invalidateSize(),500);
 });
-
-
-// INITIAL PAGE LOAD
-
-document.addEventListener("DOMContentLoaded", function() {
-    loadDashboardStatistics();
-    loadPredictionHistory();
-
-    setTimeout(() => {
-        map.invalidateSize();
-    }, 500);
-});
-
 </script>
-
 </body>
 </html>
-
-
