@@ -49,6 +49,9 @@ device = torch.device("cpu")
 
 PATCH_SIZE = 128
 BATCH_SIZE = 1
+MAX_IMAGE_SIDE = 1024
+torch.set_num_threads(1)
+cv2.setNumThreads(1)
 
 CLASS_NAMES = [
     "Background",
@@ -61,12 +64,14 @@ CLASS_NAMES = [
 checkpoint = torch.load(
     MODEL_PATH,
     map_location=device,
-    weights_only=True
+    weights_only=True,
+    mmap=True
 )
 
 model = UNet().to(device)
 model.load_state_dict(checkpoint["model_state_dict"])
 model.eval()
+del checkpoint
 
 
 # --------------------------------------------------
@@ -192,6 +197,15 @@ def allowed_file(filename):
 # AI PREDICTION
 # --------------------------------------------------
 
+def limit_image_size(image_path):
+    with Image.open(image_path) as image:
+        if max(image.size) <= MAX_IMAGE_SIDE:
+            return
+        resized = image.convert("RGB")
+    resized.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
+    resized.save(image_path)
+
+
 def predict_image(image_path):
 
     image = Image.open(image_path).convert("RGB")
@@ -237,7 +251,7 @@ def predict_image(image_path):
             patches.append(patch)
             positions.append((y, x))
 
-    with torch.no_grad():
+    with torch.inference_mode():
 
         for start in range(0, len(patches), BATCH_SIZE):
 
@@ -477,6 +491,7 @@ def upload_image():
 
     try:
 
+        limit_image_size(image_path)
         summary, prediction_map = predict_image(image_path)
 
         heatmap_url = save_heatmap(
