@@ -49,18 +49,42 @@ DB_CONFIG = {
 def get_db_connection():
     if DATABASE_URL:
         return psycopg2.connect(DATABASE_URL)
-
     return mysql.connector.connect(**DB_CONFIG)
 
 
 def get_dict_cursor(connection):
     if DATABASE_URL:
         return connection.cursor(cursor_factory=RealDictCursor)
-
     return connection.cursor(dictionary=True)
 
 
 def initialize_database():
+    if not DATABASE_URL:
+        return
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS damage_assessments (
+                id BIGSERIAL PRIMARY KEY,
+                filename TEXT NOT NULL,
+                background_percent DOUBLE PRECISION,
+                no_damage_percent DOUBLE PRECISION,
+                minor_damage_percent DOUBLE PRECISION,
+                major_damage_percent DOUBLE PRECISION,
+                destroyed_percent DOUBLE PRECISION,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        connection.commit()
+    finally:
+        cursor.close()
+        connection.close()
+
+
+initialize_database()
     if not DATABASE_URL:
         return
 
